@@ -1,11 +1,16 @@
 const { randomUUID } = require('crypto');
 const express = require('express');
 const cors = require('cors');
+const rateLimit = require('express-rate-limit');
 const db = require('./db');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+// Basic rate limiter – local-first app; prevents runaway scripts
+const limiter = rateLimit({ windowMs: 60_000, max: 300, standardHeaders: true, legacyHeaders: false });
+app.use('/api', limiter);
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const uid = () => randomUUID();
